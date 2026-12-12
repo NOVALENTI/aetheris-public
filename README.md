@@ -1,6 +1,6 @@
 # Aetheris Public — Content Extraction API
 
-A small **Python / FastAPI** reference project showing how to build a bounded content-extraction API with **authentication, explicit source allowlisting, async HTTP, deterministic parsing, and offline tests**.
+A **Python / FastAPI** content-extraction service with **authentication, explicit source allowlisting, async HTTP, deterministic parsing, and offline tests**.
 
 **Created by Valentino Herrera.**
 
@@ -15,7 +15,11 @@ A small **Python / FastAPI** reference project showing how to build a bounded co
 
 `Client → token check → URL/host allowlist → public reader → source-line parser → structured JSON`
 
-The demo uses the publicly available Jina Reader service; it **does not** include private provider credentials. Running it against external websites is optional and requires a deliberate host allowlist. All included tests run offline using a mock provider.
+The service uses the publicly available Jina Reader service; it **does not** include private provider credentials. Running it against external websites is optional and requires a deliberate host allowlist. All included tests run offline using a mock provider.
+
+## Resource controls
+
+Upstream content is streamed with a 200 KB decoded-byte limit to avoid collecting an unbounded response in memory. Extracted facts are deduplicated while preserving their original order. The API remains deny-by-default for missing credentials and unapproved sources.
 
 ## Run locally
 
@@ -50,13 +54,13 @@ pytest -q
 - An empty/unset token disables extraction. An empty host allowlist denies all sources.
 - The URL allowlist is **exact host matching**, never a broad suffix match.
 - External pages are processed by a third-party reader; **do not send private URLs or sensitive content**.
-- This is an educational portfolio implementation, not a complete production proxy. It has no distributed rate limiting, audit log retention, or guarantee against external-provider behavior. Do not deploy it publicly without an additional security review, TLS, and operational limits.
+- This is a standalone service implementation; public deployment requires additional operational controls. It has no distributed rate limiting, audit log retention, or guarantee against external-provider behavior. Do not deploy it publicly without an additional security review, TLS, and operational limits.
 - No private repository history, proprietary models, or infrastructure configuration are reproduced.
 
 ## Project scope
 
-This is a deliberately small, tested example of secure-default API design rather than a claim of a fully deployed commercial product.
+The repository contains the standalone service and offline test suite; no commercial deployment is claimed.
 
 ## Rights and commercial use
 
-Copyright © 2026 Valentino Herrera. All rights reserved. No open-source reuse license is granted for this original demo. Viewing and forking are subject to GitHub's terms and applicable law; commercial use or commissioned adaptations require a separate written agreement. For licensing discussions: **valentinoherreraofficial@gmail.com**. Viewing this repository does not create an automatic payment obligation.
+Copyright © 2026 Valentino Herrera. All rights reserved. No open-source reuse license is granted for this original project. Viewing and forking are subject to GitHub's terms and applicable law; commercial use or commissioned adaptations require a separate written agreement. For licensing discussions: **valentinoherreraofficial@gmail.com**. Viewing this repository does not create an automatic payment obligation.
