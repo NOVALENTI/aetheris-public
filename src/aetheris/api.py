@@ -57,11 +57,14 @@ class JinaReader:
 
     async def retrieve(self, url: str) -> str:
         async with httpx.AsyncClient(timeout=15, follow_redirects=False, trust_env=False) as client:
-            response = await client.get("https://r.jina.ai/" + url, headers={"Accept": "text/plain"})
-            response.raise_for_status()
-            if len(response.content) > 200_000:
-                raise ValueError("Response exceeds allowed size")
-            return response.text
+            async with client.stream("GET", "https://r.jina.ai/" + url, headers={"Accept": "text/plain"}) as response:
+                response.raise_for_status()
+                data = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(data) + len(chunk) > 200_000:
+                        raise ValueError("Response exceeds allowed size")
+                    data.extend(chunk)
+                return data.decode("utf-8", errors="replace")
 
 
 def validate_url(url: str, allowed_hosts: frozenset[str]) -> str:
@@ -95,14 +98,14 @@ def summarize(text: str) -> tuple[str, list[str]]:
     lines = [re.sub(r"\s+", " ", line).strip(" -#*\t") for line in text.splitlines()]
     lines = [line for line in lines if 20 <= len(line) <= 240 and not line.startswith("http")]
     headline = next((line for line in lines if len(line) <= 110), "Source content")
-    facts = [line for line in lines if line != headline][:5]
+    facts = list(dict.fromkeys(line for line in lines if line != headline))[:5]
     return headline, facts
 
 
 def create_app(settings: Settings | None = None, provider: ContentProvider | None = None) -> FastAPI:
     config = settings if settings is not None else Settings.from_env()
     reader = provider if provider is not None else JinaReader()
-    app = FastAPI(title="Aetheris Public API Demo", version="1.0.0")
+    app = FastAPI(title="Aetheris Content Extraction API", version="1.1.0")
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
