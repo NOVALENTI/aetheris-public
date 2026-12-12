@@ -1,5 +1,8 @@
 # Aetheris Public — Content Extraction API
 
+**[Try the interactive browser application](https://novalenti-workbench.onrender.com/#aetheris)** — no installation required. This browser implementation complements the repository's original software.
+
+
 A **Python / FastAPI** content-extraction service with **authentication, explicit source allowlisting, async HTTP, deterministic parsing, and offline tests**.
 
 **Created by Valentino Herrera.**
